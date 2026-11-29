@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { Ep } from '@/lib/types';
 import { ALL_STATUSES, type Status } from '@/lib/status';
 import { StatusBadge } from '@/components/StatusBadge';
+import type { Branch } from '@/lib/options';
 
 function formatDateTime(iso: string | null): string | null {
   if (!iso) return null;
@@ -59,11 +60,17 @@ export function DashboardTable({
 }) {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<Status | 'all'>('all');
+  const [branchFilter, setBranchFilter] = useState<Branch | 'all'>('all');
   const [query, setQuery] = useState('');
+
+  const branches = useMemo(() => {
+    return Array.from(new Set(eps.map((ep) => ep.entity))).sort() as Branch[];
+  }, [eps]);
 
   const filtered = useMemo(() => {
     return eps.filter((ep) => {
       if (statusFilter !== 'all' && ep.status !== statusFilter) return false;
+      if (branchFilter !== 'all' && ep.entity !== branchFilter) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
         return (
@@ -72,7 +79,7 @@ export function DashboardTable({
       }
       return true;
     });
-  }, [eps, statusFilter, query]);
+  }, [eps, statusFilter, branchFilter, query]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -113,6 +120,20 @@ export function DashboardTable({
             </option>
           ))}
         </select>
+        {branches.length > 1 && (
+          <select
+            value={branchFilter}
+            onChange={(e) => setBranchFilter(e.target.value as Branch | 'all')}
+            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
+          >
+            <option value="all">All branches</option>
+            {branches.map((branch) => (
+              <option key={branch} value={branch}>
+                {branch}
+              </option>
+            ))}
+          </select>
+        )}
         <span className="text-sm text-neutral-500 dark:text-neutral-400">
           {filtered.length} of {eps.length} EPs
         </span>

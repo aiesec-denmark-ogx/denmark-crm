@@ -9,7 +9,7 @@ import { createServerClient } from '@supabase/ssr';
  * onboarding redirect — lives in the Data Access Layer (`src/lib/auth.ts`),
  * called from each protected page, and in Postgres Row Level Security.
  */
-const PUBLIC_PATH_PREFIXES = ['/login', '/auth/callback', '/api/typeform-webhook'];
+const PUBLIC_PATH_PREFIXES = ['/login', '/auth/callback', '/api/typeform-webhook', '/api/expa-sync'];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
